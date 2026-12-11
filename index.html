@@ -9,6 +9,136 @@
     .sbpe-header {
       background: linear-gradient(135deg, #800020 0%, #5c0017 100%);
     }
+
+    /* EFEITO 3D FLUTUANTE + ZOOM DE APROXIMAÇÃO NAS CAPAS */
+    @keyframes capaFlutuarEixo {
+      0%, 100% {
+        transform: perspective(420px) rotateX(3deg) rotateY(-5deg) translateY(0px);
+      }
+      50% {
+        transform: perspective(420px) rotateX(-3.5deg) rotateY(5.5deg) translateY(-3px);
+      }
+    }
+
+    .capa-3d-slot {
+      position: relative;
+      perspective: 520px;
+      transform-style: preserve-3d;
+      cursor: zoom-in;
+      user-select: none;
+    }
+
+    .capa-3d-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 0.5rem;
+      transform-style: preserve-3d;
+      will-change: transform, box-shadow;
+      animation: capaFlutuarEixo 4.6s ease-in-out infinite;
+      box-shadow: 0 5px 12px -3px rgba(15, 23, 42, 0.24), 0 2px 4px -1px rgba(15, 23, 42, 0.12);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.2s ease;
+    }
+
+    .capa-3d-slot::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 0.5rem;
+      pointer-events: none;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.34) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(15, 23, 42, 0.12) 100%);
+      opacity: 0.75;
+      transition: opacity 0.2s ease;
+    }
+
+    .capa-3d-slot:hover .capa-3d-img {
+      animation-play-state: paused;
+      box-shadow: 0 12px 24px -4px rgba(15, 23, 42, 0.35), 0 4px 10px -2px rgba(15, 23, 42, 0.2);
+    }
+
+    /* Portal de Zoom Magnético Flutuante ao passar o cursor */
+    #capaHoverZoomPortal {
+      position: fixed;
+      z-index: 70;
+      pointer-events: none;
+      width: 164px;
+      height: 226px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.92);
+      box-shadow:
+        0 26px 50px -10px rgba(15, 23, 42, 0.48),
+        0 12px 22px -6px rgba(15, 23, 42, 0.28),
+        0 0 0 1px rgba(15, 23, 42, 0.08);
+      opacity: 0;
+      transform: perspective(760px) scale(0.42) translateY(10px);
+      transform-origin: center center;
+      transition: opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1), transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity, left, top;
+    }
+
+    #capaHoverZoomPortal.ativo {
+      opacity: 1;
+    }
+
+    #capaHoverZoomPortal img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    #capaHoverZoomPortal .capa-zoom-brilho {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 30%) var(--my, 25%), rgba(255, 255, 255, 0.38), rgba(255, 255, 255, 0) 62%);
+    }
+
+    #capaHoverZoomPortal .capa-zoom-legenda {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 20px 9px 7px;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.88) 0%, rgba(15, 23, 42, 0.52) 65%, transparent 100%);
+      color: #ffffff;
+      font-size: 10px;
+      line-height: 1.25;
+      font-weight: 700;
+    }
+
+    /* Cartão Flutuante Ampliado ao Clicar/Tocar */
+    @keyframes capaCartaoModalFlutuar {
+      0%, 100% {
+        transform: perspective(900px) rotateX(2deg) rotateY(-3.5deg) translateY(0px);
+      }
+      50% {
+        transform: perspective(900px) rotateX(-2.5deg) rotateY(3.5deg) translateY(-6px);
+      }
+    }
+
+    .capa-modal-cartao-3d {
+      transform-style: preserve-3d;
+      will-change: transform;
+      animation: capaCartaoModalFlutuar 5.2s ease-in-out infinite;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow:
+        0 32px 64px -12px rgba(0, 0, 0, 0.65),
+        0 14px 28px -8px rgba(0, 0, 0, 0.45),
+        0 0 0 2px rgba(255, 255, 255, 0.22);
+    }
+
+    .capa-modal-cartao-3d.interagindo {
+      animation-play-state: paused;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .capa-3d-img, .capa-modal-cartao-3d {
+        animation: none !important;
+      }
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col antialiased">
@@ -94,7 +224,9 @@
       <div class="p-5 space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div class="flex gap-3.5">
-            <img id="detalheCapa" src="" alt="Capa" class="w-20 h-28 object-cover rounded-xl border border-slate-200 shadow-sm bg-slate-100 flex-shrink-0">
+            <div id="wrapDetalheCapa3d" class="capa-3d-slot w-20 h-28 flex-shrink-0" data-capa-origem="Ficha da Obra">
+              <img id="detalheCapa" src="" alt="Capa" class="capa-3d-img border border-slate-200 bg-slate-100">
+            </div>
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-1.5">
                 <span id="detalheNotacao" class="font-mono text-xs font-black px-2 py-0.5 rounded bg-slate-900 text-white"></span>
@@ -134,6 +266,28 @@
     </div>
   </div>
 
+  <!-- PORTAL DE ZOOM FLUTUANTE AO PASSAR O CURSOR NAS CAPAS -->
+  <div id="capaHoverZoomPortal" aria-hidden="true">
+    <img id="capaHoverZoomImg" src="" alt="">
+    <div class="capa-zoom-brilho"></div>
+    <div id="capaHoverZoomLegenda" class="capa-zoom-legenda hidden"></div>
+  </div>
+
+  <!-- MODAL: CARTÃO FLUTUANTE AMPLIADO DA CAPA (CLIQUE / TOQUE) -->
+  <div id="modalCapaZoomFlutuante" onclick="if(event.target===this) fecharModalCapaAmpliada();" class="hidden fixed inset-0 z-[60] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="relative flex flex-col items-center max-w-sm w-full gap-3 pointer-events-none">
+      <button type="button" onclick="fecharModalCapaAmpliada()" aria-label="Fechar visualização da capa" class="pointer-events-auto self-end w-9 h-9 rounded-full bg-white/95 hover:bg-white text-slate-900 font-black text-sm shadow-lg flex items-center justify-center transition">✕</button>
+      <div id="cartaoCapaAmpliada3d" class="pointer-events-auto capa-modal-cartao-3d relative w-64 sm:w-72 aspect-[3/4] rounded-2xl overflow-hidden bg-slate-900 border border-white/25">
+        <img id="imgCapaAmpliadaModal" src="" alt="Capa ampliada" class="w-full h-full object-cover select-none">
+        <div id="brilhoCapaAmpliadaModal" class="absolute inset-0 pointer-events-none" style="background: radial-gradient(circle at 30% 25%, rgba(255,255,255,0.28), transparent 60%);"></div>
+      </div>
+      <div id="infoCapaAmpliadaModal" class="pointer-events-auto bg-slate-900/90 border border-white/15 text-white px-4 py-2.5 rounded-2xl text-center shadow-xl max-w-xs w-full">
+        <p id="tituloCapaAmpliadaModal" class="text-xs font-black leading-snug line-clamp-2"></p>
+        <p id="subtituloCapaAmpliadaModal" class="text-[11px] text-slate-300 mt-0.5 truncate"></p>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SPREADSHEET_ID = '1qp9NMs2qTPEjd9ks5TjG3Gq27A6zWnqfhVZM0kJB6gw';
     const GVIZ_URL = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json`;
@@ -149,9 +303,9 @@
       'VERDE CLARO': { label: 'Literatura Adulta / Poesia', bg: '#4ade80', badgeBg: '#dcfce7', badgeText: '#15803d', border: '#86efac' },
       'MARROM': { label: 'Coleção Folha / História / Biografia', bg: '#78350f', badgeBg: '#fef3c7', badgeText: '#78350f', border: '#fcd34d' },
       'PRETO': { label: 'National Geographic / Atlas', bg: '#0f172a', badgeBg: '#e2e8f0', badgeText: '#0f172a', border: '#cbd5e1' },
-      'BEGE': { label: 'Meio Ambiente / Ecologia', bg: '#d6c7b2', badgeBg: '#f5f5f4', badgeText: '#44403c', border: '#d6d3d1' },
+      'BEGE': { label: 'Meio Ambiente / Ecologia', bg: '#ebd6b5', badgeBg: '#f5f5f4', badgeText: '#44403c', border: '#d6d3d1' },
       'AZUL CLARO': { label: 'Psicologia / Saúde Mental', bg: '#38bdf8', badgeBg: '#e0f2fe', badgeText: '#0369a1', border: '#7dd3fc' },
-      'CINZA': { label: 'Artes / Museus / Comunicação', bg: '#64748b', badgeBg: '#f1f5f9', badgeText: '#334155', border: '#cbd5e1' },
+      'CINZA': { label: 'Artes / Museus / Comunicação', bg: '#808080', badgeBg: '#f1f5f9', badgeText: '#334155', border: '#cbd5e1' },
       'VINHO': { label: 'Especial / Acervo Histórico', bg: '#800020', badgeBg: '#ffe4e6', badgeText: '#881337', border: '#fda4af' },
       'BRANCO': { label: 'Geral / Referência', bg: '#f8fafc', badgeBg: '#f8fafc', badgeText: '#334155', border: '#cbd5e1' },
       'MULTICOLORIDO': {
@@ -173,6 +327,12 @@
     // Dicionários indexados da planilha para "Você quis dizer..."
     let vocabularioPalavras = new Map(); // palavra_norm -> frequencia
     let vocabularioFrases = [];          // [{ original, norm, freq }]
+
+    function escaparHtml(str) {
+      return String(str || '').replace(/[<>&"']/g, function (c) {
+        return { '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
 
     function obterInfoCor(corRaw) {
       const chave = String(corRaw || '').trim().toUpperCase();
@@ -420,7 +580,7 @@
         console.error('Erro ao carregar planilha:', err);
         statusEl.innerHTML = `
           <p class="text-xs font-bold text-rose-700">Não foi possível carregar os dados da planilha.</p>
-          <p class="text-[11px] text-slate-500">${err.message}</p>
+          <p class="text-[11px] text-slate-500">${escaparHtml(err.message)}</p>
           <button onclick="carregarAcervo()" class="mt-2 px-4 py-1.5 rounded-lg bg-[#800020] text-white text-xs font-bold">Tentar Novamente</button>
         `;
         return;
@@ -454,7 +614,7 @@
         const dotStyle = info.bg.startsWith('linear-gradient') ? `background: ${info.bg};` : `background-color: ${info.bg};`;
 
         html += `
-          <button type="button" onclick="filtrarPorCor('${corKey}')" title="${info.label}"
+          <button type="button" onclick="filtrarPorCor('${corKey}')" title="${escaparHtml(info.label)}"
             class="px-2.5 py-1 rounded-full text-[11px] font-bold border transition flex items-center gap-1.5 ${ativa ? 'ring-2 ring-offset-1 ring-slate-900 bg-white border-slate-900 text-slate-900 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'}">
             <span class="w-2.5 h-2.5 rounded-full border border-black/20 flex-shrink-0" style="${dotStyle}"></span>
             <span>${corKey}</span>
@@ -551,7 +711,7 @@
       if (qtdEmTodasCores > 0) {
         banner.innerHTML = `
           <div class="flex items-center gap-2 text-amber-950">
-            <span>Nenhuma obra encontrada na cor <strong>${corFiltroAtiva}</strong>, mas há <strong>${qtdEmTodasCores} obra(s)</strong> em outras cores.</span>
+            <span>Nenhuma obra encontrada na cor <strong>${escaparHtml(corFiltroAtiva)}</strong>, mas há <strong>${qtdEmTodasCores} obra(s)</strong> em outras cores.</span>
           </div>
           <button type="button" onclick="filtrarPorCor('TODAS')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black transition">
             Mostrar em Todas as Cores
@@ -564,7 +724,7 @@
       // Caso B: Possível erro de digitação -> "Você quis dizer..."
       const correcao = sugerirCorrecaoBusca(rawBusca);
       if (correcao) {
-        const safeTexto = correcao.sugestao.replace(/[<>&"']/g, '');
+        const safeTexto = escaparHtml(correcao.sugestao);
         banner.innerHTML = `
           <div class="flex flex-wrap items-center gap-1.5 text-amber-950">
             <span class="font-semibold">Você quis dizer:</span>
@@ -596,42 +756,44 @@
       }
 
       vazio.classList.add('hidden');
-      grid.innerHTML = acervoFiltrado.map(obra => {
+      grid.innerHTML = acervoFiltrado.map((obra, idx) => {
         const corInfo = obterInfoCor(obra.cor);
         const placeholder = gerarSvgCapaPlaceholder(obra.notacao, corInfo.bg);
         const imgSrc = obra.capa || placeholder;
         const stripStyle = corInfo.bg.startsWith('linear-gradient') ? `background: ${corInfo.bg};` : `background-color: ${corInfo.bg};`;
+        const delayFlutuar = `-${((idx % 7) * 0.65).toFixed(2)}s`;
+        const subCapa = `${obra.notacao || 'SBPE'} • ${corInfo.chave}${obra.autor ? ' — ' + obra.autor : ''}`;
 
         return `
           <article onclick="abrirModalDetalhes('${obra.id}')" class="bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-slate-300 transition overflow-hidden flex flex-col justify-between cursor-pointer group">
             <div>
               <div class="h-2 w-full" style="${stripStyle}"></div>
               <div class="p-3.5 flex gap-3">
-                <div class="w-16 h-24 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 flex-shrink-0">
-                  <img src="${imgSrc}" onerror="this.onerror=null;this.src='${placeholder}'" alt="${obra.titulo}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
+                <div class="capa-3d-slot w-16 h-24 flex-shrink-0" data-capa-titulo="${escaparHtml(obra.titulo)}" data-capa-subtitulo="${escaparHtml(subCapa)}">
+                  <img src="${escaparHtml(imgSrc)}" onerror="this.onerror=null;this.src='${placeholder}'" alt="${escaparHtml(obra.titulo)}" loading="lazy" style="animation-delay:${delayFlutuar};" class="capa-3d-img border border-slate-200 bg-slate-100">
                 </div>
 
                 <div class="flex-1 min-w-0 space-y-1">
                   <div class="flex flex-wrap items-center gap-1">
                     <span class="font-mono text-[11px] font-black px-1.5 py-0.5 rounded bg-slate-900 text-white">
-                      ${obra.notacao || 'S/N'}
+                      ${escaparHtml(obra.notacao || 'S/N')}
                     </span>
-                    ${obra.exemplar ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">${obra.exemplar}</span>` : ''}
-                    ${obra.volume ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900">${obra.volume}</span>` : ''}
+                    ${obra.exemplar ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">${escaparHtml(obra.exemplar)}</span>` : ''}
+                    ${obra.volume ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900">${escaparHtml(obra.volume)}</span>` : ''}
                   </div>
 
                   <h2 class="text-xs font-extrabold text-slate-900 line-clamp-2 group-hover:text-[#800020] leading-snug">
-                    ${obra.titulo}
+                    ${escaparHtml(obra.titulo)}
                   </h2>
 
-                  <p class="text-[11px] text-slate-600 font-medium truncate">${obra.autor}</p>
+                  <p class="text-[11px] text-slate-600 font-medium truncate">${escaparHtml(obra.autor)}</p>
                 </div>
               </div>
             </div>
 
             <div class="px-3.5 py-2 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border truncate" style="background-color: ${corInfo.badgeBg}; color: ${corInfo.badgeText}; border-color: ${corInfo.border};" title="${corInfo.label}">
-                ${corInfo.chave}
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full border truncate" style="background-color: ${corInfo.badgeBg}; color: ${corInfo.badgeText}; border-color: ${corInfo.border};" title="${escaparHtml(corInfo.label)}">
+                ${escaparHtml(corInfo.chave)}
               </span>
               <span class="text-[11px] font-bold text-slate-500 group-hover:text-[#800020] flex-shrink-0">
                 Ver ficha →
@@ -654,6 +816,12 @@
       const img = document.getElementById('detalheCapa');
       img.src = obra.capa || placeholder;
       img.onerror = function() { this.onerror = null; this.src = placeholder; };
+
+      const wrapCapa3d = document.getElementById('wrapDetalheCapa3d');
+      if (wrapCapa3d) {
+        wrapCapa3d.dataset.capaTitulo = obra.titulo || 'Capa da Obra';
+        wrapCapa3d.dataset.capaSubtitulo = `${obra.notacao || 'SBPE'} • ${corInfo.chave}${obra.autor ? ' — ' + obra.autor : ''}`;
+      }
 
       document.getElementById('detalheNotacao').innerText = obra.notacao || 'SEM NOTAÇÃO';
 
@@ -691,7 +859,7 @@
 
       if (tags.length > 0) {
         containerTags.innerHTML = tags.map(tag => {
-          const safeLabel = tag.replace(/[<>&"']/g, '');
+          const safeLabel = escaparHtml(tag);
           const encoded = encodeURIComponent(tag);
           return `
             <button type="button" data-assunto="${encoded}" onclick="filtrarPorAssuntoTag(this)"
@@ -711,6 +879,184 @@
     function fecharModalDetalhes() {
       document.getElementById('modalDetalhes').classList.add('hidden');
     }
+
+    // =========================================================================
+    // EFEITO 3D FLUTUANTE + ZOOM MAGNÉTICO DE APROXIMAÇÃO NAS CAPAS
+    // =========================================================================
+    let slotCapaHoverAtual = null;
+
+    function obterDadosSlotCapa(slot) {
+      if (!slot) return null;
+      const img = slot.querySelector('img');
+      if (!img || !img.src || img.classList.contains('hidden')) return null;
+      return {
+        src: img.src,
+        titulo: slot.dataset.capaTitulo || slot.dataset.capaOrigem || 'Capa da Obra',
+        subtitulo: slot.dataset.capaSubtitulo || ''
+      };
+    }
+
+    function atualizarPosicaoEInclinacaoZoomHover(slot, clientX, clientY) {
+      const portal = document.getElementById('capaHoverZoomPortal');
+      if (!portal || !slot) return;
+      const rect = slot.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(1, (clientX - rect.left) / Math.max(1, rect.width)));
+      const relY = Math.max(0, Math.min(1, (clientY - rect.top) / Math.max(1, rect.height)));
+
+      const rotY = ((relX - 0.5) * 26).toFixed(2);
+      const rotX = ((0.5 - relY) * 24).toFixed(2);
+
+      const pw = 164;
+      const ph = 226;
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let left = cx - pw / 2 + (relX - 0.5) * 18;
+      let top = cy - ph / 2 + (relY - 0.5) * 18;
+
+      const margem = 12;
+      left = Math.max(margem, Math.min(window.innerWidth - pw - margem, left));
+      top = Math.max(margem, Math.min(window.innerHeight - ph - margem, top));
+
+      portal.style.left = Math.round(left) + 'px';
+      portal.style.top = Math.round(top) + 'px';
+      portal.style.setProperty('--mx', Math.round(relX * 100) + '%');
+      portal.style.setProperty('--my', Math.round(relY * 100) + '%');
+      portal.style.transform = `perspective(760px) scale(1) rotateX(${rotX}deg) rotateY(${rotY}deg) translateZ(24px)`;
+
+      const thumbImg = slot.querySelector('.capa-3d-img');
+      if (thumbImg) {
+        thumbImg.style.transform = `perspective(420px) rotateX(${(rotX * 0.55).toFixed(2)}deg) rotateY(${(rotY * 0.55).toFixed(2)}deg) translateY(-3px) scale(1.08)`;
+      }
+    }
+
+    function ocultarZoomHoverCapa() {
+      const portal = document.getElementById('capaHoverZoomPortal');
+      if (portal) {
+        portal.classList.remove('ativo');
+        portal.style.transform = 'perspective(760px) scale(0.42) translateY(10px)';
+      }
+      if (slotCapaHoverAtual) {
+        const thumbImg = slotCapaHoverAtual.querySelector('.capa-3d-img');
+        if (thumbImg) thumbImg.style.transform = '';
+        slotCapaHoverAtual = null;
+      }
+    }
+
+    function abrirModalCapaAmpliada(dados) {
+      if (!dados || !dados.src) return;
+      ocultarZoomHoverCapa();
+      const modal = document.getElementById('modalCapaZoomFlutuante');
+      const img = document.getElementById('imgCapaAmpliadaModal');
+      const tit = document.getElementById('tituloCapaAmpliadaModal');
+      const sub = document.getElementById('subtituloCapaAmpliadaModal');
+      const infoBox = document.getElementById('infoCapaAmpliadaModal');
+      const cartao = document.getElementById('cartaoCapaAmpliada3d');
+
+      img.src = dados.src;
+      tit.innerText = dados.titulo || 'Capa da Obra';
+      sub.innerText = dados.subtitulo || 'Toque fora ou pressione ESC para fechar';
+      infoBox.classList.remove('hidden');
+
+      cartao.classList.remove('interagindo');
+      cartao.style.transform = '';
+      modal.classList.remove('hidden');
+    }
+
+    function fecharModalCapaAmpliada() {
+      const modal = document.getElementById('modalCapaZoomFlutuante');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    (function configurarInteracoesCapas3D() {
+      document.addEventListener('pointerover', function (e) {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        const slot = e.target.closest ? e.target.closest('.capa-3d-slot') : null;
+        if (!slot || slot === slotCapaHoverAtual) return;
+        const dados = obterDadosSlotCapa(slot);
+        if (!dados) return;
+
+        slotCapaHoverAtual = slot;
+        const portal = document.getElementById('capaHoverZoomPortal');
+        const imgPortal = document.getElementById('capaHoverZoomImg');
+        const legPortal = document.getElementById('capaHoverZoomLegenda');
+
+        imgPortal.src = dados.src;
+        if (dados.titulo) {
+          legPortal.innerText = dados.titulo;
+          legPortal.classList.remove('hidden');
+        } else {
+          legPortal.classList.add('hidden');
+        }
+
+        atualizarPosicaoEInclinacaoZoomHover(slot, e.clientX, e.clientY);
+        requestAnimationFrame(function () {
+          if (slotCapaHoverAtual === slot) portal.classList.add('ativo');
+        });
+      });
+
+      document.addEventListener('pointermove', function (e) {
+        if (!slotCapaHoverAtual) return;
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        const aindaDentro = e.target.closest ? e.target.closest('.capa-3d-slot') : null;
+        if (aindaDentro !== slotCapaHoverAtual) {
+          ocultarZoomHoverCapa();
+          return;
+        }
+        atualizarPosicaoEInclinacaoZoomHover(slotCapaHoverAtual, e.clientX, e.clientY);
+      });
+
+      document.addEventListener('pointerout', function (e) {
+        if (!slotCapaHoverAtual) return;
+        const rel = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.capa-3d-slot') : null;
+        if (rel !== slotCapaHoverAtual) {
+          ocultarZoomHoverCapa();
+        }
+      });
+
+      window.addEventListener('scroll', ocultarZoomHoverCapa, true);
+
+      document.addEventListener('click', function (e) {
+        const slot = e.target.closest ? e.target.closest('.capa-3d-slot') : null;
+        if (!slot) return;
+        const dados = obterDadosSlotCapa(slot);
+        if (!dados) return;
+        e.preventDefault();
+        e.stopPropagation();
+        abrirModalCapaAmpliada(dados);
+      });
+
+      const cartao = document.getElementById('cartaoCapaAmpliada3d');
+      const brilho = document.getElementById('brilhoCapaAmpliadaModal');
+      if (cartao) {
+        cartao.addEventListener('pointermove', function (e) {
+          const r = cartao.getBoundingClientRect();
+          const rx = Math.max(0, Math.min(1, (e.clientX - r.left) / Math.max(1, r.width)));
+          const ry = Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height)));
+          const rotY = ((rx - 0.5) * 22).toFixed(2);
+          const rotX = ((0.5 - ry) * 20).toFixed(2);
+          cartao.classList.add('interagindo');
+          cartao.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale(1.03)`;
+          if (brilho) {
+            brilho.style.background = `radial-gradient(circle at ${Math.round(rx * 100)}% ${Math.round(ry * 100)}%, rgba(255,255,255,0.34), transparent 62%)`;
+          }
+        });
+        cartao.addEventListener('pointerleave', function () {
+          cartao.classList.remove('interagindo');
+          cartao.style.transform = '';
+        });
+      }
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          const modalCapa = document.getElementById('modalCapaZoomFlutuante');
+          if (modalCapa && !modalCapa.classList.contains('hidden')) {
+            fecharModalCapaAmpliada();
+          } else {
+            fecharModalDetalhes();
+          }
+        }
+      });
+    })();
 
     document.addEventListener('DOMContentLoaded', carregarAcervo);
   </script>
